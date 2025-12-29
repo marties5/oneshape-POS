@@ -270,7 +270,8 @@ export default function Transaction() {
               {services.map((item) => (
                 <Card
                   key={item.id}
-                  className="overflow-hidden hover:shadow-lg transition-all hover:scale-[1.02]"
+                  onClick={() => handleItemClick(item)}
+                  className=" overflow-hidden hover:shadow-lg transition-all hover:scale-[1.02]"
                 >
                   <div className="aspect-square bg-muted flex items-center justify-center overflow-hidden">
                     {item.image_url ? (

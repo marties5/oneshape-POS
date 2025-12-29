@@ -1,10 +1,5 @@
-import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -13,20 +8,27 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { toast } from "sonner";
-import { Banknote, Edit2 } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
+import { Banknote, Edit2 } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { CurrencyInput } from "../ui/currency-input";
 
 interface InitialDepositCardProps {
   todayRevenue: number;
 }
 
-export default function InitialDepositCard({ todayRevenue }: InitialDepositCardProps) {
+export default function InitialDepositCard({
+  todayRevenue,
+}: InitialDepositCardProps) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [amount, setAmount] = useState("");
-  
+  const [amount, setAmount] = useState<number>(0);
+
   const today = format(new Date(), "yyyy-MM-dd");
 
   const { data: todayDeposit } = useQuery({
@@ -48,13 +50,13 @@ export default function InitialDepositCard({ todayRevenue }: InitialDepositCardP
         // Update existing
         const { error } = await supabase
           .from("initial_deposits")
-          .update({ amount: parseFloat(amount) })
+          .update({ amount: parseFloat(Number(amount).toString()) })
           .eq("id", todayDeposit.id);
         if (error) throw error;
       } else {
         // Create new
         const { error } = await supabase.from("initial_deposits").insert({
-          amount: parseFloat(amount),
+          amount: parseFloat(Number(amount).toString()),
           deposit_date: today,
           user_id: user?.id,
         });
@@ -65,7 +67,7 @@ export default function InitialDepositCard({ todayRevenue }: InitialDepositCardP
       queryClient.invalidateQueries({ queryKey: ["initial-deposit", today] });
       toast.success("Setoran awal berhasil disimpan");
       setIsDialogOpen(false);
-      setAmount("");
+      setAmount(0);
     },
     onError: (error) => {
       toast.error("Gagal menyimpan: " + error.message);
@@ -74,7 +76,7 @@ export default function InitialDepositCard({ todayRevenue }: InitialDepositCardP
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!amount || parseFloat(amount) < 0) {
+    if (!amount || parseFloat(Number(amount).toString()) < 0) {
       toast.error("Jumlah setoran tidak valid");
       return;
     }
@@ -83,14 +85,17 @@ export default function InitialDepositCard({ todayRevenue }: InitialDepositCardP
 
   const handleOpenDialog = () => {
     if (todayDeposit) {
-      setAmount(todayDeposit.amount.toString());
+      setAmount(todayDeposit.amount);
     }
     setIsDialogOpen(true);
   };
 
   const initialDeposit = Number(todayDeposit?.amount) || 0;
   const currentBalance = initialDeposit + todayRevenue;
-  const ratio = initialDeposit > 0 ? ((todayRevenue / initialDeposit) * 100).toFixed(1) : "0";
+  const ratio =
+    initialDeposit > 0
+      ? ((todayRevenue / initialDeposit) * 100).toFixed(1)
+      : "0";
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat("id-ID", {
@@ -119,16 +124,18 @@ export default function InitialDepositCard({ todayRevenue }: InitialDepositCardP
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="deposit">Jumlah Setoran (Rp)</Label>
-                <Input
+                <CurrencyInput
                   id="deposit"
-                  type="number"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
+                  value={Number(amount)}
+                  onChange={setAmount}
                   placeholder="500000"
-                  min="0"
                 />
               </div>
-              <Button type="submit" className="w-full" disabled={createOrUpdateMutation.isPending}>
+              <Button
+                type="submit"
+                className="w-full"
+                disabled={createOrUpdateMutation.isPending}
+              >
                 {createOrUpdateMutation.isPending ? "Menyimpan..." : "Simpan"}
               </Button>
             </form>
@@ -138,9 +145,11 @@ export default function InitialDepositCard({ todayRevenue }: InitialDepositCardP
       <CardContent className="space-y-3">
         <div className="flex items-center gap-2">
           <Banknote className="h-5 w-5 text-primary" />
-          <span className="text-2xl font-bold">{formatCurrency(currentBalance)}</span>
+          <span className="text-2xl font-bold">
+            {formatCurrency(currentBalance)}
+          </span>
         </div>
-        
+
         <div className="space-y-1 text-sm">
           <div className="flex justify-between">
             <span className="text-muted-foreground">Setoran Awal:</span>
@@ -148,11 +157,19 @@ export default function InitialDepositCard({ todayRevenue }: InitialDepositCardP
           </div>
           <div className="flex justify-between">
             <span className="text-muted-foreground">Pendapatan:</span>
-            <span className="text-green-600">+{formatCurrency(todayRevenue)}</span>
+            <span className="text-green-600">
+              +{formatCurrency(todayRevenue)}
+            </span>
           </div>
           <div className="flex justify-between pt-1 border-t">
             <span className="text-muted-foreground">Rasio Pertumbuhan:</span>
-            <span className={Number(ratio) > 0 ? "text-green-600 font-medium" : "text-muted-foreground"}>
+            <span
+              className={
+                Number(ratio) > 0
+                  ? "text-green-600 font-medium"
+                  : "text-muted-foreground"
+              }
+            >
               {ratio}%
             </span>
           </div>
