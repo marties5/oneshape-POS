@@ -26,7 +26,7 @@ export default function ShopClosed() {
           </div>
           <CardTitle className="text-2xl">Toko Sedang Tutup</CardTitle>
           <CardDescription className="text-base">
-            Space Style Barbershop saat ini sedang tutup. Silakan buka toko terlebih dahulu untuk mulai melayani pelanggan.
+            One Shape Barbershop saat ini sedang tutup. Silakan buka toko terlebih dahulu untuk mulai melayani pelanggan.
           </CardDescription>
         </CardHeader>
         <CardContent>

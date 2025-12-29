@@ -226,7 +226,7 @@ export default function Transaction() {
       setDiscountValue("");
       setCheckoutModalOpen(false);
       fetchData(); // Refresh stock
-    } catch (error: any) {
+    } catch (error) {
       toast.error(error.message || "Gagal menyimpan transaksi");
     } finally {
       setIsSubmitting(false);

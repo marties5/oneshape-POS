@@ -63,7 +63,7 @@ const Install = () => {
           <div className="w-20 h-20 mx-auto bg-primary rounded-2xl flex items-center justify-center">
             <Smartphone className="w-10 h-10 text-primary-foreground" />
           </div>
-          <h1 className="text-3xl font-bold text-foreground">Install Space Style</h1>
+          <h1 className="text-3xl font-bold text-foreground">Install One Shape</h1>
           <p className="text-muted-foreground">
             Pasang aplikasi di perangkat Anda untuk pengalaman terbaik
           </p>

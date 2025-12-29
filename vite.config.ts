@@ -17,8 +17,8 @@ export default defineConfig(({ mode }) => ({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "robots.txt"],
       manifest: {
-        name: "Space Style Barbershop",
-        short_name: "Space Style",
+        name: "One shape Barbershop",
+        short_name: "One shape",
         description: "Sistem Manajemen Barbershop",
         theme_color: "#db2777",
         background_color: "#fdf2f8",

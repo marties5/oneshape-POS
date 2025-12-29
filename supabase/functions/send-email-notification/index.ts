@@ -38,7 +38,7 @@ const getEmailTemplate = (type: string, data: Record<string, unknown>) => {
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
-  });
+  }); 
 
   const baseStyles = getEmailBaseStyles();
 

@@ -1,4 +1,4 @@
-// Service Worker for Space Style Barbershop PWA
+// Service Worker for One shape Barbershop PWA
 
 // Install event
 self.addEventListener('install', (event) => {
